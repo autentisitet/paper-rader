@@ -83,11 +83,31 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: uv sync --frozen --extra pdf
       - name: Test
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: uv run python -m unittest discover -s tests
-      - name: CLI smoke
+      - name: CLI smoke (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          uv run paperrader --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv run rader --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv run paperrader track init
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv run paperrader track check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv run paperrader track topic tree
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: CLI smoke (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
           uv run paperrader --version
           uv run rader --version
           uv run paperrader track init
@@ -108,20 +128,44 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build wheel and sdist
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: uv build --out-dir dist
-      - name: Install, verify, and uninstall wheel
+      - name: Install, verify, and uninstall wheel (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Get-Location).Path
+          $venv = Join-Path -Path $root -ChildPath '.ci-venv'
+          if (Test-Path -LiteralPath $venv) { Remove-Item -LiteralPath $venv -Recurse -Force }
+          uv venv --python 3.12 $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = Join-Path -Path $venv -ChildPath 'Scripts\python.exe'
+          $bin = Join-Path -Path $venv -ChildPath 'Scripts'
+          & $py -m ensurepip --default-pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheel = (Get-ChildItem -LiteralPath (Join-Path $root 'dist') -Filter '*.whl' |
+            Select-Object -First 1).FullName
+          & $py -m pip install --disable-pip-version-check --no-input $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py (Join-Path $root 'scripts\verify_installed.py') `
+            --python $py `
+            --bin-dir $bin `
+            --expect-prefix $venv `
+            --check-components `
+            --uninstall
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -LiteralPath $venv -Recurse -Force
+      - name: Install, verify, and uninstall wheel (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
           set -euo pipefail
           VENV="$PWD/.ci-venv"
           rm -rf "$VENV"
           uv venv --python 3.12 "$VENV"
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            VPY="$VENV/Scripts/python.exe"
-            VBIN="$VENV/Scripts"
-          else
-            VPY="$VENV/bin/python"
-            VBIN="$VENV/bin"
-          fi
+          VPY="$VENV/bin/python"
+          VBIN="$VENV/bin"
           "$VPY" -m ensurepip --default-pip
           "$VPY" -m pip install --disable-pip-version-check --no-input dist/*.whl
           "$VPY" "$PWD/scripts/verify_installed.py" \
@@ -156,28 +200,49 @@ jobs:
       - name: Install desktop dependencies
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: pnpm --dir desktop install --frozen-lockfile
-      - name: Build Python sidecar
+      - name: Build Python sidecar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-python-sidecar.ps1 -Dist desktop/dist-python
+      - name: Build Python sidecar (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/build-python-sidecar.sh desktop/dist-python
+      - name: Relocation and component install/uninstall smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            pwsh -NoProfile -File scripts/build-python-sidecar.ps1 -Dist desktop/dist-python
-          else
-            bash scripts/build-python-sidecar.sh desktop/dist-python
-          fi
-      - name: Relocation and component install/uninstall smoke test
+          $ErrorActionPreference = 'Stop'
+          $root = (Get-Location).Path
+          $smoke = Join-Path $root 'desktop\.sidecar-smoke'
+          if (Test-Path -LiteralPath $smoke) { Remove-Item -LiteralPath $smoke -Recurse -Force }
+          New-Item -ItemType Directory -Path $smoke | Out-Null
+          $moved = Join-Path $smoke 'python'
+          Move-Item -LiteralPath (Join-Path $root 'desktop\dist-python') -Destination $moved
+          $py = Join-Path $moved 'runtime\python.exe'
+          $launcher = Join-Path $moved 'paperrader.cmd'
+          & $py (Join-Path $root 'scripts\verify_installed.py') `
+            --python $py `
+            --expect-prefix $moved `
+            --expect-python-home $moved `
+            --launcher $launcher `
+            --check-components
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Move-Item -LiteralPath $moved -Destination (Join-Path $root 'desktop\dist-python')
+          Remove-Item -LiteralPath $smoke -Recurse -Force
+      - name: Relocation and component install/uninstall smoke test (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
           set -euo pipefail
           SMOKE_DIR="$PWD/desktop/.sidecar-smoke"
           rm -rf "$SMOKE_DIR"
           mkdir -p "$SMOKE_DIR"
           mv "$PWD/desktop/dist-python" "$SMOKE_DIR/python"
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            SPY="$SMOKE_DIR/python/runtime/python.exe"
-            SLAUNCHER="$SMOKE_DIR/python/paperrader.cmd"
-          else
-            SPY="$SMOKE_DIR/python/runtime/bin/python"
-            SLAUNCHER="$SMOKE_DIR/python/paperrader"
-          fi
+          SPY="$SMOKE_DIR/python/runtime/bin/python"
+          SLAUNCHER="$SMOKE_DIR/python/paperrader"
           "$SPY" "$PWD/scripts/verify_installed.py" \
             --python "$SPY" \
             --expect-prefix "$SMOKE_DIR/python" \
@@ -189,13 +254,48 @@ jobs:
       - name: Package green directory
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: pnpm --dir desktop dist
-      - name: Verify relocated green directory
+      - name: Verify relocated green directory (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Get-Location).Path
+          $appDir = Join-Path $root 'desktop\release\win-unpacked'
+          if (-not (Test-Path -LiteralPath $appDir -PathType Container)) {
+            throw "Missing green directory: $appDir"
+          }
+          $smoke = Join-Path $root 'desktop\.package-smoke'
+          if (Test-Path -LiteralPath $smoke) { Remove-Item -LiteralPath $smoke -Recurse -Force }
+          New-Item -ItemType Directory -Path $smoke | Out-Null
+          $app = Join-Path $smoke 'app'
+          Move-Item -LiteralPath $appDir -Destination $app
+          $exe = Join-Path $app 'paperrader.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+            $exe = Join-Path $app 'paperrader-desktop.exe'
+          }
+          $resources = Join-Path $app 'resources'
+          $py = Join-Path $resources 'python\runtime\python.exe'
+          $launcher = Join-Path $resources 'python\paperrader.cmd'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Missing executable: $exe" }
+          if (-not (Test-Path -LiteralPath (Join-Path $resources 'app.asar') -PathType Leaf)) {
+            throw "Missing resources\app.asar"
+          }
+          & $py (Join-Path $root 'scripts\verify_installed.py') `
+            --python $py `
+            --expect-prefix (Join-Path $resources 'python') `
+            --expect-python-home (Join-Path $resources 'python') `
+            --launcher $launcher `
+            --check-components
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify relocated green directory (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
             Linux)   APP_DIR="$PWD/desktop/release/linux-unpacked" ;;
-            Windows) APP_DIR="$PWD/desktop/release/win-unpacked" ;;
             macOS)   APP_DIR="$(find "$PWD/desktop/release" -maxdepth 2 -type d -name paperrader.app | head -n 1)" ;;
             *) echo "Unsupported runner: $RUNNER_OS" >&2; exit 2 ;;
           esac
@@ -204,13 +304,7 @@ jobs:
           rm -rf "$SMOKE_DIR"
           mkdir -p "$SMOKE_DIR"
           mv "$APP_DIR" "$SMOKE_DIR/app"
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            APP_EXE="$SMOKE_DIR/app/paperrader.exe"
-            [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/paperrader-desktop.exe"
-            RESOURCES="$SMOKE_DIR/app/resources"
-            SPY="$RESOURCES/python/runtime/python.exe"
-            SLAUNCHER="$RESOURCES/python/paperrader.cmd"
-          elif [ "$RUNNER_OS" = "macOS" ]; then
+          if [ "$RUNNER_OS" = "macOS" ]; then
             APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader"
             [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader-desktop"
             RESOURCES="$SMOKE_DIR/app/Contents/Resources"

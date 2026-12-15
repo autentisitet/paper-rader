@@ -91,17 +91,20 @@ jobs:
       - name: Install desktop dependencies
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: pnpm --dir desktop install --frozen-lockfile
-      - name: Build Python sidecar
-        run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            pwsh -NoProfile -File scripts/build-python-sidecar.ps1 -Dist desktop/dist-python
-          else
-            bash scripts/build-python-sidecar.sh desktop/dist-python
-          fi
+      - name: Build Python sidecar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-python-sidecar.ps1 -Dist desktop/dist-python
+      - name: Build Python sidecar (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash scripts/build-python-sidecar.sh desktop/dist-python
       - name: Package green archives
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         run: pnpm --dir desktop dist:zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

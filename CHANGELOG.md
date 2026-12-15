@@ -14,7 +14,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- Windows CI and Release workflows build the sidecar with the PowerShell script.
+- Windows CI and Release jobs run native PowerShell steps, including sidecar builds, smoke tests,
+  and green-directory verification.
 
 ## [0.3.0] - 2026-12-15
 

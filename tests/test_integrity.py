@@ -6,7 +6,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -45,7 +45,7 @@ class TestSqliteIntegrity(unittest.TestCase):
             topics.add(Topic(id="cv.sod", name="Small Object Detection", parent="cv"))
 
             for db_path in (store.db_path, topics.db_path):
-                with sqlite3.connect(db_path) as conn:
+                with closing(sqlite3.connect(db_path)) as conn:
                     self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
                     self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
 

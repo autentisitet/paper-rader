@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paperrader"
+version = "0.3.0"
+description = "Local research workflow CLI: fetch, rank and store high-quality academic papers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+dependencies = [
+    "httpx[socks]>=0.27",
+]
+
+[project.optional-dependencies]
+# Pure-Python PDF text extraction (BSD-licensed, no AGPL obligations).
+pdf = ["pypdf>=5"]
+
+[project.scripts]
+paperrader = "paperrader.interface.cli:main"
+rader = "paperrader.interface.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["paperrader*"]
+
+[tool.setuptools.package-data]
+paperrader = ["config/*.toml"]
+
+[dependency-groups]
+dev = ["ruff>=0.6", "pytest>=8"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

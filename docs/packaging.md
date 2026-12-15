@@ -106,6 +106,21 @@ sidecar and library path still work on each target platform.
 
 ---
 
+## Releases
+
+The `Release` workflow runs on `v*` tags and can also be started manually with an existing tag:
+
+```bash
+gh workflow run release.yml -f tag=v0.3.0
+```
+
+It builds the Python wheel and sdist plus Linux `.tar.gz`, Windows `.zip`, and macOS `.zip` green
+desktop archives. The final job generates `SHA256SUMS` and publishes everything as a GitHub
+Release. Only that publish job has `contents: write`; build jobs are read-only. This repository
+does not currently publish to PyPI or GitHub Packages.
+
+---
+
 ## Measured footprint (Linux x64, reference only)
 
 - Unpacked directory: **~386 MB** (`release/linux-unpacked`), of which the Python sidecar is

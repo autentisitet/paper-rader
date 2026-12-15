@@ -7,6 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- Tag-triggered and manual GitHub Release workflow publishing Python wheel/sdist, Linux/macOS/
+  Windows green desktop archives, and `SHA256SUMS`.
+
 ### Changed
 
 - Added SPDX copyright and license headers to source files.

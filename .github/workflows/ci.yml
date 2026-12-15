@@ -82,11 +82,21 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: uv sync --frozen --extra pdf
-      - name: Test
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      - name: Install (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: uv sync --frozen --extra pdf
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: uv run python -m unittest discover -s tests
+      - name: Test (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
         run: uv run python -m unittest discover -s tests
       - name: CLI smoke (Windows)
         if: runner.os == 'Windows'
@@ -127,8 +137,13 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - name: Build wheel and sdist
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      - name: Build wheel and sdist (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: uv build --out-dir dist
+      - name: Build wheel and sdist (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
         run: uv build --out-dir dist
       - name: Install, verify, and uninstall wheel (Windows)
         if: runner.os == 'Windows'
@@ -197,10 +212,17 @@ jobs:
           node-version: "22"
           cache: pnpm
           cache-dependency-path: desktop/pnpm-lock.yaml
-      - name: Install desktop dependencies
+      - name: Install desktop dependencies (Windows)
+        if: runner.os == 'Windows'
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+        shell: pwsh
+        run: pnpm --dir desktop install --frozen-lockfile
+      - name: Install desktop dependencies (POSIX)
+        if: runner.os != 'Windows'
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        shell: bash
         run: pnpm --dir desktop install --frozen-lockfile
       - name: Build Python sidecar (Windows)
         if: runner.os == 'Windows'
@@ -251,10 +273,17 @@ jobs:
             --check-components
           mv "$SMOKE_DIR/python" "$PWD/desktop/dist-python"
           rm -rf "$SMOKE_DIR"
-      - name: Package green directory
+      - name: Package green directory (Windows)
+        if: runner.os == 'Windows'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+        shell: pwsh
+        run: pnpm --dir desktop dist
+      - name: Package green directory (POSIX)
+        if: runner.os != 'Windows'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        shell: bash
         run: pnpm --dir desktop dist
       - name: Verify relocated green directory (Windows)
         if: runner.os == 'Windows'

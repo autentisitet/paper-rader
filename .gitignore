@@ -1,0 +1,45 @@
+# Python bytecode and build metadata
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables (keep the committed example)
+.env
+.env.*
+!.env.example
+
+# Local runtime data
+library/
+
+# Build output
+dist/
+build/
+node_modules/
+desktop/node_modules/
+desktop/dist-electron/
+desktop/dist-python/
+desktop/release/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local agent / IDE / cloud state
+.codex/
+.agents/
+.aws/
+
+# Machine-local config (keep the committed templates/examples)
+config/*
+!config/sources.toml
+!config/topics.example.toml
+
+deploy-config/*
+!deploy-config/*.example
+!deploy-config/paperrader-track.timer

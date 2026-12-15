@@ -1,0 +1,18 @@
+# Normalize text files to LF; override per project needs below.
+* text=auto eol=lf
+
+# Explicitly binary so they are not diffed as text.
+*.pdf binary
+*.zip binary
+*.gz binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+
+# Keep generated / documentation files out of language statistics.
+docs/** linguist-documentation

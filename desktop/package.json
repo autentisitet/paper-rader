@@ -1,0 +1,44 @@
+{
+  "name": "paperrader-desktop",
+  "version": "0.3.0",
+  "description": "Local research workflow desktop preview (Electron + paperrader Python bridge)",
+  "author": "paperrader contributors",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.mjs",
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on tcp:127.0.0.1:5173 && tsc -p tsconfig.electron.json && electron .\"",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.electron.json && vite build",
+    "start": "pnpm build && electron . --preview",
+    "dist": "pnpm build && electron-builder --dir",
+    "dist:zip": "pnpm build && electron-builder",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.electron.json",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "lucide-react": "0.577.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "concurrently": "9.2.5",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "markdownlint-cli2": "0.24.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "wait-on": "9.5.1"
+  }
+}

@@ -1,0 +1,37 @@
+appId: local.paperrader.desktop
+productName: paperrader
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - "!node_modules/**/*"
+
+extraResources:
+  - from: dist-python
+    to: python
+    filter: ["**/*"]
+  - from: build/icon.png
+    to: icon.png
+
+asar: true
+
+linux:
+  target:
+    - dir
+    - tar.gz
+  category: Office
+  icon: build/icon.png
+
+win:
+  target:
+    - dir
+    - zip
+  icon: build/icon.ico
+
+mac:
+  target:
+    - dir
+    - zip

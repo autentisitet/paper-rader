@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- Python CLI (`paperrader` / `rader`) for searching arXiv, OpenAlex, Crossref, Semantic Scholar,
+  Europe PMC, Zenodo, DBLP, and optional IEEE Xplore metadata.
+- Deterministic deduplication and transparent scoring with subject-aware ranking.
+- Local SQLite paper library, PDF download, optional `pypdf` full-text extraction, and Markdown
+  digest reports in `library/`.
+- Obsidian note export with frontmatter, metadata, and local `assets/` attachments.
+- Zotero local reads and Web API exports/sync.
+- Scheduled topic tracking with a SQLite topic tree (`track init|check|run|sync|status`).
+- Citation verification for exact titles/DOIs and separate Wikipedia concept background lookup.
+- Electron desktop preview with search, citation verification, background, and component panels.
+- JSON-lines desktop bridge and installable/uninstallable optional PDF component.
+- `paperrader exit-codes` command documenting the CLI exit status contract.
+- Relocatable Python sidecar build script using `uv` / python-build-standalone and portable green
+  Electron packaging configuration.
+- Cross-platform CI (Linux, macOS, Windows) covering unit tests, wheel install/uninstall, component
+  installation, sidecar relocation, and packaged green-directory verification.
+- Bundled default `sources.toml` and `topics.example.toml` so installed packages work outside a
+  checkout.
+
+### Changed
+
+- Standardized CLI exit codes: `0` success, `1` generic failure, `2` usage/configuration error,
+  and `130` SIGINT; HTTP and shell-reserved codes are not reused for application errors.
+- UTF-8 stdio and subprocess environments are enforced for CLI, bridge, and component pip calls on
+  all platforms.
+- `rader`/`paperrader` program-name detection strips Windows executable extensions.
+- Lockfile version synchronized to `0.3.0`.
+
+### Fixed
+
+- `track init` and `track check` now find bundled configs from installed wheels and arbitrary
+  working directories.
+- Bridge exceptions always return JSON errors instead of tracebacks.
+- Component install/uninstall converts pip timeouts and launch errors into clean runtime errors.
+- PDF and asset filenames sanitize Windows-forbidden characters and reserved names.
+
+### Security
+
+- Keys stay in ignored `.env` files; generated files, local libraries, and build outputs are
+  gitignored.
+- Desktop renderer uses context isolation, a narrow preload API, CSP, and HTTPS-only external links.
+- Markdown exports escape untrusted metadata and reject non-HTTP(S) links.
+
+[0.3.0]: https://github.com/autentisitet/paper-rader/releases/tag/v0.3.0

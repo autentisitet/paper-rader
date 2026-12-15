@@ -292,6 +292,7 @@ Secrets and machine-local paths belong in `.env`; source limits and endpoints li
 - [`docs/verification.md`](docs/verification.md): exact title/DOI citation checks and limitations
 - [`docs/zotero.md`](docs/zotero.md): Zotero setup and synchronization
 - [`config/topics.example.toml`](config/topics.example.toml): bulk topic-registration example
+- [`CHANGELOG.md`](CHANGELOG.md): release history
 - [`SECURITY.md`](SECURITY.md): private vulnerability reporting and security checks
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): development workflow and issue guidance
 

@@ -283,6 +283,7 @@ systemctl --user enable --now paperrader-track.timer
 - [`docs/verification.md`](docs/verification.md)：标题/DOI 引用核对与边界
 - [`docs/zotero.md`](docs/zotero.md)：Zotero 配置与同步
 - [`config/topics.example.toml`](config/topics.example.toml)：批量注册话题示例
+- [`CHANGELOG.md`](CHANGELOG.md)：版本变更记录
 - [`SECURITY.md`](SECURITY.md)：私下报告漏洞与安全检查
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)：开发流程与反馈说明
 

@@ -140,6 +140,17 @@ app.whenReady().then(() => {
       })
     } catch (error) { reject(error) }
   }))
+  ipcMain.handle('updates:check', async (event) => new Promise((resolveResult, reject) => {
+    assertTrustedSender(event)
+    const id = randomUUID()
+    try {
+      startBridge('updates.check', {}, id, (raw) => {
+        const message = raw as { type: string; result?: unknown; message?: string }
+        if (message.type === 'response') resolveResult(message.result)
+        if (message.type === 'error') reject(new Error(message.message))
+      }, 30_000)
+    } catch (error) { reject(error) }
+  }))
   ipcMain.handle('components:status', async (event) => new Promise((resolveResult, reject) => {
     assertTrustedSender(event)
     const id = randomUUID()

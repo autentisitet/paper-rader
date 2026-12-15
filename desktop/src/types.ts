@@ -3,6 +3,15 @@
 
 export interface Subject { id: string; parent: string; label: string }
 export interface Catalog { subjects: Subject[]; sources: string[]; version: string }
+export interface UpdateInfo {
+  current: string
+  latest: string
+  tag: string
+  update_available: boolean
+  url: string
+  name: string
+  published_at: string | null
+}
 export interface Paper {
   key: string
   title: string
@@ -51,6 +60,7 @@ declare global {
   interface Window {
     paperrader?: {
       catalog: () => Promise<Catalog>
+      updates: { check: () => Promise<UpdateInfo> }
       search: (id: string, params: { query: string; sources: string[]; subjects: string[]; limit: number }) => Promise<void>
       verify: (id: string, params: { references: string[]; sources: string[] }) => Promise<void>
       background: (params: { query: string; language: 'en' | 'zh' }) => Promise<BackgroundResult>

@@ -93,7 +93,12 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
         run: pnpm --dir desktop install --frozen-lockfile
       - name: Build Python sidecar
-        run: bash scripts/build-python-sidecar.sh desktop/dist-python
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pwsh -NoProfile -File scripts/build-python-sidecar.ps1 -Dist desktop/dist-python
+          else
+            bash scripts/build-python-sidecar.sh desktop/dist-python
+          fi
       - name: Package green archives
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"

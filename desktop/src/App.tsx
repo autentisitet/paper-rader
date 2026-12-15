@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert, ExternalLink, FileText, HelpCircle, Package, ScanSearch, Search, SlidersHorizontal, Square, X } from 'lucide-react'
+import { ArrowUpRight, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert, Download, ExternalLink, FileText, HelpCircle, Package, ScanSearch, Search, SlidersHorizontal, Square, X } from 'lucide-react'
 import BackgroundPanel from './BackgroundPanel'
 import ComponentsPanel from './ComponentsPanel'
 import Help from './Help'
 import VerifyPanel from './VerifyPanel'
 import { scoreLabel, subjectLabel, text, type Language } from './i18n'
-import type { Catalog, Paper, SearchResult, Subject, TaskMessage, VerificationResult } from './types'
+import type { Catalog, Paper, SearchResult, Subject, TaskMessage, UpdateInfo, VerificationResult } from './types'
 
 const sourceLabels: Record<string, string> = {
   arxiv: 'arXiv', openalex: 'OpenAlex', crossref: 'Crossref', semantic_scholar: 'Semantic Scholar',
@@ -104,10 +104,13 @@ export default function App() {
   const [referenceText, setReferenceText] = useState('')
   const [verification, setVerification] = useState<VerificationResult | null>(null)
   const [verifyProgress, setVerifyProgress] = useState<number | null>(null)
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
+  const [updateDismissed, setUpdateDismissed] = useState(false)
 
   useEffect(() => {
     if (!window.paperrader) return
     window.paperrader.catalog().then((data) => { setCatalog(data); setSources(data.sources) }).catch((err: Error) => setCatalogError(err.message))
+    window.paperrader.updates.check().then(setUpdateInfo).catch(() => {})
     return window.paperrader.onTaskEvent((message: TaskMessage) => {
       if (message.request_id !== taskRef.current) return
       if (message.type === 'event') {
@@ -173,7 +176,13 @@ export default function App() {
         <button type="button" className={`help-command ${view === 'help' ? 'active' : ''}`} title={text(language, 'help')} aria-label={text(language, 'help')} onClick={() => setView('help')}><HelpCircle size={19} /></button>
       </div>
     </header>
-    {view === 'help' ? <Help language={language} onBack={() => setView('search')} />
+    {updateInfo?.update_available && !updateDismissed && <div className="update-banner" role="status">
+      <Download size={15} />
+      <span>{text(language, 'updateAvailable')} {updateInfo.current} → {updateInfo.latest}</span>
+      <button type="button" onClick={() => openLink(updateInfo.url)}>{text(language, 'openRelease')}</button>
+      <button type="button" className="update-dismiss" aria-label={text(language, 'updateDismiss')} onClick={() => setUpdateDismissed(true)}><X size={14} /></button>
+    </div>}
+    {view === 'help' ? <Help language={language} version={catalog?.version || ''} onBack={() => setView('search')} />
       : view === 'components' ? <ComponentsPanel language={language} onBack={() => setView('search')} />
       : <div className={`workspace ${mode === 'background' ? 'background-layout' : ''}`}>
       {mode !== 'background' && <aside className="filters">

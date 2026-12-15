@@ -7,7 +7,7 @@ import json
 import sqlite3
 import unittest
 from contextlib import redirect_stdout
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from paperrader.application import list_subjects
 from paperrader.domain.models import Paper
@@ -116,6 +116,20 @@ class TestDesktopBridge(unittest.TestCase):
         response = json.loads(out.getvalue())
         self.assertEqual(response["type"], "response")
         self.assertEqual(response["result"]["id"], "pdf")
+
+    def test_updates_check_delegates(self):
+        info = {"current": "0.3.0", "latest": "0.4.0", "update_available": True}
+        out = io.StringIO()
+        with patch(
+            "paperrader.interface.bridge.check_for_update",
+            new_callable=AsyncMock,
+            return_value=info,
+        ):
+            with redirect_stdout(out):
+                asyncio.run(handle({"protocol": 1, "request_id": "u1", "method": "updates.check"}))
+        response = json.loads(out.getvalue())
+        self.assertEqual(response["type"], "response")
+        self.assertTrue(response["result"]["update_available"])
 
     def test_storage_error_returns_error_json(self):
         out = io.StringIO()

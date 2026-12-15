@@ -44,6 +44,12 @@ const messages = {
     componentsBusy: 'Working…', componentsRefresh: 'Refresh', componentsError: 'Component operation failed',
     componentsNotInstallable: 'Install is unavailable in this environment (no pip).',
     componentsIntro: 'PDF full-text extraction is optional. Install it only if you plan to download papers and read beyond the abstract. Uninstalling removes the component and frees its disk space.',
+    updates: 'Updates', checkUpdates: 'Check for updates', checkingUpdates: 'Checking…',
+    updateCurrent: 'Current version', updateLatest: 'Latest release',
+    updateUpToDate: 'You are running the latest release.',
+    updateAvailable: 'A newer release is available.',
+    openRelease: 'Open release', updateCheckFailed: 'Update check failed',
+    updateDismiss: 'Dismiss update notice',
   },
   zh: {
     workspace: '科研工作区', localDesktop: '本地桌面端', searchFilters: '检索条件',
@@ -85,6 +91,12 @@ const messages = {
     componentsBusy: '处理中…', componentsRefresh: '刷新', componentsError: '组件操作失败',
     componentsNotInstallable: '当前环境无法安装（缺少 pip）。',
     componentsIntro: 'PDF 全文抽取是可选项。只有当你需要下载论文并阅读摘要之外的全文时才安装；卸载会移除该组件并释放磁盘空间。',
+    updates: '版本更新', checkUpdates: '检查更新', checkingUpdates: '检查中…',
+    updateCurrent: '当前版本', updateLatest: '最新版本',
+    updateUpToDate: '当前已是最新版本。',
+    updateAvailable: '发现新版本。',
+    openRelease: '打开 Release', updateCheckFailed: '检查更新失败',
+    updateDismiss: '关闭更新提示',
   },
 } as const
 

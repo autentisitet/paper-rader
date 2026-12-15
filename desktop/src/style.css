@@ -26,6 +26,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .help-sections section { padding: 17px 0 20px; border-bottom: 1px solid #dce4e1; }
 .help-sections h2 { margin: 0 0 8px; font-size: 14px; }
 .help-sections p { margin: 0; color: #52675d; font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
+.update-banner { display: flex; align-items: center; gap: 10px; padding: 9px 24px; background: #fff8e6; border-bottom: 1px solid #ead9ab; color: #6b5420; font-size: 12px; }
+.update-banner svg { flex: none; }
+.update-banner span { flex: 1; }
+.update-banner button { border: 0; background: transparent; color: #246c50; font-size: 12px; padding: 3px 6px; }
+.update-banner .update-dismiss { color: #8a7a55; }
+.update-section { display: flex; flex-direction: column; gap: 8px; }
+.update-section p { margin: 0; }
+.update-error { color: #a34430 !important; }
+.update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+.update-actions button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #d3e3da; background: #f4faf6; color: #246c50; border-radius: 5px; font-size: 11px; }
+.update-actions button:disabled { opacity: .55; cursor: not-allowed; }
 .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
 .workspace.background-layout { grid-template-columns: minmax(0, 1fr); }
 .filters { border-right: 1px solid #dce4e1; background: #fafbfa; overflow: auto; padding: 22px 16px; }

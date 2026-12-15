@@ -13,6 +13,7 @@ from typing import Any
 
 from .. import __version__, components
 from ..application import background, list_sources, list_subjects, search, verify
+from ..application.updates import check_for_update
 from ..domain.config import Config, normalize_proxy_env
 from .stdio import configure_stdio
 
@@ -91,6 +92,8 @@ async def handle(request: dict[str, Any]) -> None:
             raise ValueError("unknown component")
         components.uninstall(component)
         result = {"component": component, "removed": True}
+    elif method == "updates.check":
+        result = await check_for_update(Config.load())
     else:
         raise ValueError("unknown method")
     emit({"type": "response", "request_id": request_id, "result": result})
@@ -105,13 +108,17 @@ def main() -> int:
             raise ValueError("request must be an object")
         asyncio.run(handle(request))
     except (ValueError, RuntimeError, OSError, sqlite3.Error, KeyError) as exc:
-        emit({"type": "error", "request_id": request.get("request_id"), "message": str(exc)})
+        emit({
+            "type": "error",
+            "request_id": request.get("request_id"),
+            "message": str(exc) or type(exc).__name__,
+        })
         return 1
     except Exception as exc:  # noqa: BLE001 — the bridge must always return JSON, never a traceback
         emit({
             "type": "error",
             "request_id": request.get("request_id"),
-            "message": f"{type(exc).__name__}: {exc}",
+            "message": f"{type(exc).__name__}: {exc or ''}".rstrip(),
         })
         return 1
     return 0

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sqlite3
 import sys
 from contextlib import contextmanager
@@ -18,6 +19,7 @@ import httpx
 from .. import __version__, components
 from ..application import background, verify
 from ..application.pipeline import AllSourcesFailedError, run_research
+from ..application.updates import check_for_update
 from ..clients.download import download_pdf
 from ..domain.config import Config, normalize_proxy_env
 from ..domain.models import safe_filename_stem
@@ -77,6 +79,8 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("exit-codes", help="show CLI exit status codes and conventions")
+    p_update = sub.add_parser("check-update", help="check GitHub Releases for a newer version")
+    p_update.add_argument("--json", action="store_true", help="print the release check as JSON")
 
     p_search = sub.add_parser("search", help="search a research topic across academic sources")
     p_search.add_argument("query")
@@ -746,6 +750,23 @@ def _cmd_exit_codes() -> int:
     return 0
 
 
+async def _cmd_check_update(args, config: Config) -> int:
+    try:
+        info = await check_for_update(config)
+    except (httpx.HTTPError, ValueError) as exc:
+        print(f"Update check failed: {str(exc) or type(exc).__name__}")
+        return 1
+    if args.json:
+        print(json.dumps(info, ensure_ascii=False, sort_keys=True))
+        return 0
+    if info["update_available"]:
+        print(f"Update available: {info['current']} -> {info['latest']}")
+    else:
+        print(f"paperrader {info['current']} is up to date.")
+    print(f"Release: {info['url']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Exit contract: 0 success, 1 generic failure, 2 CLI usage/config (argparse),
     # 130 SIGINT. Never reuse HTTP status codes or shell-reserved 126/127 for errors.
@@ -767,6 +788,8 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_cmd_verify(args, config))
         if args.command == "background":
             return asyncio.run(_cmd_background(args, config))
+        if args.command == "check-update":
+            return asyncio.run(_cmd_check_update(args, config))
         if args.command == "components":
             return _cmd_components(args, config)
         if args.command == "library":

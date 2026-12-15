@@ -13,6 +13,9 @@ The sidecar is built by:
 make desktop-sidecar
 ```
 
+On Windows PowerShell, run `.\scripts\build-python-sidecar.ps1`; the GitHub Actions package job
+uses that script on Windows and `scripts/build-python-sidecar.sh` on Linux/macOS.
+
 ### Chosen runtime
 
 - **python-build-standalone**, installed through `uv` (`scripts/build-python-sidecar.sh`).
@@ -118,6 +121,9 @@ It builds the Python wheel and sdist plus Linux `.tar.gz`, Windows `.zip`, and m
 desktop archives. The final job generates `SHA256SUMS` and publishes everything as a GitHub
 Release. Only that publish job has `contents: write`; build jobs are read-only. This repository
 does not currently publish to PyPI or GitHub Packages.
+
+`paperrader check-update` and the desktop update banner/Help panel query GitHub Releases and link
+to the release page. They do not download or replace a running installation automatically.
 
 ---
 

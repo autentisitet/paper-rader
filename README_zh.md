@@ -63,6 +63,15 @@ pip install -e .            # 需要 PDF 全文抽取时使用 '.[pdf]'
 cp .env.example .env
 ```
 
+Windows PowerShell 下：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+Copy-Item .env.example .env
+```
+
 之后选择一种使用方式：
 
 | 界面 | 从这里开始 | 当前可用能力 |
@@ -136,6 +145,7 @@ paperrader show <doi-or-arxiv-id>
 
 CLI 可下载 PDF、查看入库论文、管理订阅话题，并导出到 Obsidian/Zotero；`rader` 是
 `paperrader` 的短别名。
+使用 `paperrader check-update` 可检查是否有更新的 GitHub Release，加 `--json` 可输出机器可读结果。
 
 Linux、macOS 和 Windows 使用一致的退出码：`0` 表示成功，`1` 表示运行时失败（数据源失败、
 未找到入库论文、下载或组件安装失败），`2` 表示命令、输入或配置无效，`130` 表示被中断。
@@ -157,6 +167,7 @@ paperrader fetch <id>
 paperrader obsidian export <id-or-all>
 paperrader zotero export <id-or-all>
 paperrader exit-codes
+paperrader check-update [--json]
 paperrader track --help
 ```
 

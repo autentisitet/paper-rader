@@ -66,6 +66,15 @@ pip install -e .            # use '.[pdf]' to include PDF full-text extraction
 cp .env.example .env
 ```
 
+On Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+Copy-Item .env.example .env
+```
+
 Then choose one interface:
 
 | Interface | Start here | Available now |
@@ -140,6 +149,8 @@ paperrader show <doi-or-arxiv-id>
 
 The CLI can download PDFs, inspect stored papers, manage topic subscriptions, and export to
 Obsidian/Zotero. `rader` is an alias for `paperrader`.
+Check for a newer GitHub release with `paperrader check-update` (add `--json` for machine-readable
+output).
 
 Exit status is consistent across Linux, macOS, and Windows: `0` for success, `1` for a runtime
 failure (failed sources, missing stored paper, download or component install failure), `2` for an
@@ -162,6 +173,7 @@ paperrader fetch <id>
 paperrader obsidian export <id-or-all>
 paperrader zotero export <id-or-all>
 paperrader exit-codes
+paperrader check-update [--json]
 paperrader track --help
 ```
 

@@ -5,6 +5,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('paperrader', {
   catalog: () => ipcRenderer.invoke('catalog:list'),
+  updates: { check: () => ipcRenderer.invoke('updates:check') },
   search: (id: string, params: unknown) => ipcRenderer.invoke('search:start', id, params),
   verify: (id: string, params: unknown) => ipcRenderer.invoke('citation:start', id, params),
   background: (params: unknown) => ipcRenderer.invoke('background:lookup', params),

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run paperrader track daily
+
+[Timer]
+# arXiv announces new papers around 00:00 UTC (08:00 Asia/Shanghai) Sun–Thu.
+OnCalendar=Sun,Mon,Tue,Wed,Thu 09:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

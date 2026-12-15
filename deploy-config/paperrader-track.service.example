@@ -1,0 +1,13 @@
+[Unit]
+Description=paperrader: fetch new papers for tracked topics and sync to Zotero
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Copy to paperrader-track.service and replace @REPO@ with your checkout path.
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/.venv/bin/paperrader track run --sync
+# systemd does not read ~/.zshrc; proxy settings come from this gitignored file.
+EnvironmentFile=-@REPO@/deploy-config/paperrader-track.env
+Nice=10

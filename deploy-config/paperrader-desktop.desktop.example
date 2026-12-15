@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=paperrader
+Comment=Local research workflow desktop preview
+Exec=pnpm --dir @REPO@/desktop start
+Icon=paperrader
+Terminal=false
+Categories=Office;Science;
+StartupWMClass=paperrader

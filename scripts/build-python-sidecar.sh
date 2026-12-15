@@ -28,43 +28,55 @@ fi
     exit 2
 }
 
-uv venv --python "$PYBIN" --relocatable --clear "$DIST/venv"
 if [ "$OS" = "windows" ]; then
-    VPY="$DIST/venv/Scripts/python.exe"
+    PYDIR="$(dirname "$PYBIN")"
 else
-    VPY="$DIST/venv/bin/python"
+    PYDIR="$(dirname "$(dirname "$PYBIN")")"
 fi
-"$VPY" -m ensurepip --default-pip
-uv pip install --python "$VPY" "$REPO"
 
-if [ "$OS" != "windows" ]; then
-    # `uv venv` leaves `venv/bin/python` as an absolute symlink into the standalone
-    # runtime. Rewrite it to a relative target so the whole sidecar folder stays portable.
-    CPY_BIN="$(dirname "$PYBIN")"
-    CPY_DIR="$(dirname "$CPY_BIN")"
-    REL_PY="../../$(basename "$CPY_DIR")/bin/$(basename "$PYBIN")"
-    ln -sfn "$REL_PY" "$VPY"
+# Install directly into the standalone runtime under a stable path. A venv's
+# Windows launcher stores an absolute base-Python path, so moving the sidecar
+# would break it; the standalone runtime resolves its own prefix after moving.
+RUNTIME="$DIST/runtime"
+rm -rf "$RUNTIME"
+mv "$PYDIR" "$RUNTIME"
 
-    # `uv python install` also leaves an absolute alias symlink (e.g.
-    # `cpython-3.12-linux-x86_64-gnu`). Remove it so moving the sidecar leaves
-    # no broken links inside the packaged resources tree.
-    for link in "$DIST"/cpython-"${PYTHON_VERSION}"-*; do
-        if [ -L "$link" ]; then
-            rm -f "$link"
-        fi
-    done
+for leftover in "$DIST"/cpython-"${PYTHON_VERSION}"-*; do
+    if [ -L "$leftover" ]; then
+        rm -rf "$leftover"
+    fi
+done
+
+if [ "$OS" = "windows" ]; then
+    RUNTIME_PY="$RUNTIME/python.exe"
+else
+    RUNTIME_PY="$RUNTIME/bin/python"
 fi
+
+# This is a dedicated sidecar runtime, not a system Python. Remove uv's PEP 668
+# marker so pip can install and uninstall optional components at runtime.
+find "$RUNTIME" -name EXTERNALLY-MANAGED -exec rm -f {} +
+
+if ! "$RUNTIME_PY" -m pip --version >/dev/null 2>&1; then
+    "$RUNTIME_PY" -m ensurepip --default-pip
+fi
+uv pip install --python "$RUNTIME_PY" --break-system-packages "$REPO"
+
+# Console scripts installed outside a venv embed this build path. The desktop
+# app and sidecar launcher use `-m`, so remove the wrappers before relocation.
+rm -f "$RUNTIME/bin/paperrader" "$RUNTIME/bin/rader" \
+      "$RUNTIME/Scripts/paperrader.exe" "$RUNTIME/Scripts/rader.exe"
 
 if [ "$OS" = "windows" ]; then
     cat > "$DIST/paperrader.cmd" <<'EOF'
 @echo off
-"%~dp0venv\Scripts\python.exe" -m paperrader.interface.bridge %*
+"%~dp0runtime\python.exe" -m paperrader.interface.bridge %*
 EOF
 else
     cat > "$DIST/paperrader" <<EOF
 #!/bin/sh
 BASE="\$(CDPATH= cd -- "\$(dirname -- "\$0")" && pwd)"
-exec "\$BASE/venv/bin/python" -m paperrader.interface.bridge "\$@"
+exec "\$BASE/runtime/bin/python" -m paperrader.interface.bridge "\$@"
 EOF
     chmod +x "$DIST/paperrader"
 fi

@@ -29,10 +29,10 @@ function assertTrustedSender(event: Electron.IpcMainInvokeEvent): void {
 
 function pythonCommand(): { executable: string; args: string[] } {
   if (app.isPackaged) {
-    const pythonDir = join(process.resourcesPath, 'python', 'venv')
+    const pythonDir = join(process.resourcesPath, 'python', 'runtime')
     const executable = join(
       pythonDir,
-      process.platform === 'win32' ? join('Scripts', 'python.exe') : join('bin', 'python'),
+      process.platform === 'win32' ? 'python.exe' : join('bin', 'python'),
     )
     return { executable, args: ['-m', 'paperrader.interface.bridge'] }
   }

@@ -167,17 +167,14 @@ jobs:
           mkdir -p "$SMOKE_DIR"
           mv "$PWD/desktop/dist-python" "$SMOKE_DIR/python"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            SPY="$SMOKE_DIR/python/venv/Scripts/python.exe"
-            SBIN="$SMOKE_DIR/python/venv/Scripts"
+            SPY="$SMOKE_DIR/python/runtime/python.exe"
             SLAUNCHER="$SMOKE_DIR/python/paperrader.cmd"
           else
-            SPY="$SMOKE_DIR/python/venv/bin/python"
-            SBIN="$SMOKE_DIR/python/venv/bin"
+            SPY="$SMOKE_DIR/python/runtime/bin/python"
             SLAUNCHER="$SMOKE_DIR/python/paperrader"
           fi
           "$SPY" "$PWD/scripts/verify_installed.py" \
             --python "$SPY" \
-            --bin-dir "$SBIN" \
             --expect-prefix "$SMOKE_DIR/python" \
             --expect-python-home "$SMOKE_DIR/python" \
             --launcher "$SLAUNCHER" \
@@ -206,29 +203,25 @@ jobs:
             APP_EXE="$SMOKE_DIR/app/paperrader.exe"
             [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/paperrader-desktop.exe"
             RESOURCES="$SMOKE_DIR/app/resources"
-            SPY="$RESOURCES/python/venv/Scripts/python.exe"
-            SBIN="$RESOURCES/python/venv/Scripts"
+            SPY="$RESOURCES/python/runtime/python.exe"
             SLAUNCHER="$RESOURCES/python/paperrader.cmd"
           elif [ "$RUNNER_OS" = "macOS" ]; then
             APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader"
             [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader-desktop"
             RESOURCES="$SMOKE_DIR/app/Contents/Resources"
-            SPY="$RESOURCES/python/venv/bin/python"
-            SBIN="$RESOURCES/python/venv/bin"
+            SPY="$RESOURCES/python/runtime/bin/python"
             SLAUNCHER="$RESOURCES/python/paperrader"
           else
             APP_EXE="$SMOKE_DIR/app/paperrader-desktop"
             [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/paperrader"
             RESOURCES="$SMOKE_DIR/app/resources"
-            SPY="$RESOURCES/python/venv/bin/python"
-            SBIN="$RESOURCES/python/venv/bin"
+            SPY="$RESOURCES/python/runtime/bin/python"
             SLAUNCHER="$RESOURCES/python/paperrader"
           fi
           test -f "$APP_EXE"
           test -f "$RESOURCES/app.asar"
           "$SPY" "$PWD/scripts/verify_installed.py" \
             --python "$SPY" \
-            --bin-dir "$SBIN" \
             --expect-prefix "$RESOURCES/python" \
             --expect-python-home "$RESOURCES/python" \
             --launcher "$SLAUNCHER" \

@@ -90,7 +90,7 @@ URL in the system browser.
 The **Components** panel manages optional Python components inside the bundled environment: install
 to enable PDF full-text extraction for the shared pipeline, or uninstall to remove it and free disk
 space. In development this targets the repository `.venv`; in a packaged build it targets the
-sidecar venv next to the executable. The component registry is fixed in code, so the desktop never
+bundled sidecar runtime next to the executable. The component registry is fixed in code, so the desktop never
 installs arbitrary package names.
 
 This is a **development preview**, not a signed release. CI builds and smoke-tests green directories

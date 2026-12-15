@@ -16,19 +16,22 @@ make desktop-sidecar
 ### Chosen runtime
 
 - **python-build-standalone**, installed through `uv` (`scripts/build-python-sidecar.sh`).
-- A `uv venv --relocatable` inside the sidecar folder; `paperrader` is installed as a normal wheel
-  into that venv.
-- The build script runs `ensurepip` once so the packaged environment can install or remove the
-  optional PDF component from the desktop Components panel without bundling `uv`.
-- The sidecar launcher runs `venv/bin/python -m paperrader.interface.bridge`.
+- The standalone runtime is moved to a stable `runtime/` path, and `paperrader` is installed directly
+  into it with its dependencies. A Windows venv launcher stores an absolute base-Python path, so
+  keeping the standalone runtime avoids breaking when the sidecar folder moves.
+- The build script removes uv's PEP 668 marker and ensures `pip` is available so the packaged
+  environment can install or remove the optional PDF component from the desktop Components panel
+  without bundling `uv`.
+- The sidecar launcher runs `runtime/bin/python -m paperrader.interface.bridge` (or
+  `runtime/python.exe` on Windows).
 
 Layout produced under `desktop/dist-python/` (gitignored):
 
 ```text
 dist-python/
-├── cpython-3.12.*-.../   # standalone CPython runtime
-├── venv/                 # relocatable venv with paperrader + dependencies
-└── paperrader            # launcher for the bridge process
+├── runtime/              # standalone CPython runtime + paperrader + dependencies
+├── paperrader            # POSIX launcher for the bridge process
+└── paperrader.cmd        # Windows launcher for the bridge process
 ```
 
 ### Why not PyInstaller
@@ -44,7 +47,7 @@ sidecar does not inherit PyMuPDF's AGPL obligations.
 
 Optional components are managed by the fixed registry in `paperrader/components.py`. The desktop
 Components panel and `paperrader components install|uninstall|status` both operate on the current
-Python environment; for a packaged desktop that is the sidecar venv. Only registry entries are
+Python environment; for a packaged desktop that is the bundled sidecar runtime. Only registry entries are
 installable, never arbitrary package names.
 
 ### Trade-offs
@@ -54,9 +57,9 @@ installable, never arbitrary package names.
 - A separate sidecar must be built per platform (Linux/macOS/Windows). CI should build one per
   target and copy it into the Electron `resources` tree.
 - The build script emits a POSIX `paperrader` launcher on Linux/macOS and a `paperrader.cmd`
-  shim on Windows; the Electron packaged path calls `venv/bin/python` or
-  `venv/Scripts/python.exe` directly, so it does not depend on the shim's executable bit.
-- The relocatable venv must be tested by moving the folder on each platform; the CI `package` job
+  shim on Windows; the Electron packaged path calls `runtime/bin/python` or `runtime/python.exe`
+  directly, so it does not depend on the shim's executable bit.
+- The sidecar must be tested by moving the folder on each platform; the CI `package` job
   performs this smoke test on Linux, macOS, and Windows before running `electron-builder --dir`.
 
 ---
@@ -67,7 +70,7 @@ installable, never arbitrary package names.
   The Windows `portable` single-file target is also avoided because it self-extracts to a
   temporary directory at runtime.
 - Copy `desktop/dist-python/` into the packaged app's `resources/python/`; the existing packaged
-  code path already expects `resources/python/paperrader`.
+  code path already expects `resources/python/runtime`.
 - When `app.isPackaged`, the paper library is stored at `library/` next to the executable so all
   data stays inside the green folder. Electron's Chromium profile is relocated to `userData/`
   next to the executable for the same reason. In development both remain under Electron's

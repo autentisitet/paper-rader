@@ -5,19 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- Tag-triggered and manual GitHub Release workflow publishing Python wheel/sdist, Linux/macOS/
-  Windows green desktop archives, and `SHA256SUMS`.
-
-### Changed
-
-- Added SPDX copyright and license headers to source files.
-- Updated GitHub Actions dependencies (checkout v7, setup-node v7, setup-uv 10.4.2, and
-  pnpm/action-setup 6.1.1).
-
 ## [0.3.0] - 2026-12-15
 
 ### Added
@@ -38,6 +25,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   Electron packaging configuration.
 - Cross-platform CI (Linux, macOS, Windows) covering unit tests, wheel install/uninstall, component
   installation, sidecar relocation, and packaged green-directory verification.
+- Tag-triggered and manual GitHub Release workflow publishing Python wheel/sdist, Linux/macOS/
+  Windows green desktop archives, and `SHA256SUMS`.
 - Bundled default `sources.toml` and `topics.example.toml` so installed packages work outside a
   checkout.
 
@@ -50,6 +39,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `rader`/`paperrader` program-name detection strips Windows executable extensions.
 - Lockfile version synchronized to `0.3.0`.
 - Desktop build tooling overrides the transitive `tar` dependency to a patched release.
+- Added SPDX copyright and license headers to source files.
+- Updated GitHub Actions dependencies (checkout v7, setup-node v7, setup-uv 10.4.2, and
+  pnpm/action-setup 6.1.1).
 
 ### Fixed
 

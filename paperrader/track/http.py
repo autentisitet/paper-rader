@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Polite HTTP helper: per-host minimum interval plus bounded retries."""
 
 from __future__ import annotations

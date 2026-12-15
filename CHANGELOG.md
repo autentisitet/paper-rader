@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Added SPDX copyright and license headers to source files.
+- Updated GitHub Actions dependencies (checkout v7, setup-node v7, setup-uv 10.4.2, and
+  pnpm/action-setup 6.1.1).
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

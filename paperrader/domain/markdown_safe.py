@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Escape untrusted academic metadata before writing Markdown documents."""
 
 from __future__ import annotations

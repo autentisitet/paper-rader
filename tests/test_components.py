@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import unittest
 from unittest.mock import patch
 

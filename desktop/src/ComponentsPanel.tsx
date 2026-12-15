@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Check, CircleAlert, Download, Package, RefreshCw, Trash2 } from 'lucide-react'
 import type { Language } from './i18n'

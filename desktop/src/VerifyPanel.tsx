@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { ArrowUpRight, CircleAlert, ScanSearch, Square } from 'lucide-react'
 import { text, type Language } from './i18n'
 import type { VerificationPaper, VerificationResult } from './types'

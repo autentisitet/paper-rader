@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('paperrader', {

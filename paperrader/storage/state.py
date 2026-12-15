@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """SQLite state for scheduled tracking: run windows, seen papers and Zotero sync."""
 
 from __future__ import annotations

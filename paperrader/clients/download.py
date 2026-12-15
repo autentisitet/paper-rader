@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """PDF download (streamed to disk with a size cap)."""
 
 from __future__ import annotations

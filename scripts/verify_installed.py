@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Verify an installed paperrader distribution (wheel or bundled sidecar).
 
 This script uses only the standard library and never imports paperrader itself.

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Merge and deduplicate papers coming from multiple sources."""
 
 from __future__ import annotations

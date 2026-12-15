@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert, ExternalLink, FileText, HelpCircle, Package, ScanSearch, Search, SlidersHorizontal, Square, X } from 'lucide-react'
 import BackgroundPanel from './BackgroundPanel'

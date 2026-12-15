@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Semantic Scholar source: GET /graph/v1/paper/search → JSON (optional x-api-key)."""
 
 from __future__ import annotations

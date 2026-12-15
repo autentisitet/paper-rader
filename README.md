@@ -330,3 +330,4 @@ on them.
 ## License
 
 Copyright (C) 2026 autentisitet. Licensed under GPL-3.0-or-later; see [`LICENSE`](LICENSE).
+Source files include SPDX copyright and license headers.

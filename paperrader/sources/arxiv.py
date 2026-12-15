@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """arXiv source: GET https://export.arxiv.org/api/query → Atom XML."""
 
 from __future__ import annotations

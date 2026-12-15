@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { useState } from 'react'
 import { ArrowUpRight, BookOpenText, Search } from 'lucide-react'
 import { text, type Language } from './i18n'

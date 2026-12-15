@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Incremental fetchers for the track pipeline.
 
 Response formats: arXiv → Atom XML, OpenAlex → JSON, DBLP → JSON.

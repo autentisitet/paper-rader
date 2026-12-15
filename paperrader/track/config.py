@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Load and validate track configuration (``sources.toml`` + ``topics.toml``)."""
 
 from __future__ import annotations

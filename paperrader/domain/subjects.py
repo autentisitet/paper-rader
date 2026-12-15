@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Canonical academic subjects and source-specific mappings."""
 
 from __future__ import annotations

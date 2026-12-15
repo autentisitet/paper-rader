@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Wikipedia concept lookup, isolated from the paper search pipeline."""
 
 from __future__ import annotations

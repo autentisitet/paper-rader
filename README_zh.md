@@ -320,3 +320,4 @@ pytest
 ## License
 
 Copyright (C) 2026 autentisitet。以 GPL-3.0-or-later 授权，见 [`LICENSE`](LICENSE)。
+源文件包含 SPDX 版权与许可证头。

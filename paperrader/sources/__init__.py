@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Academic search sources registry.
 
 Platforms are registered in ``config/sources.toml`` (watch pipeline) and in this

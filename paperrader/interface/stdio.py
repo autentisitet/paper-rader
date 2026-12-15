@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Make CLI and JSON-lines stdio use UTF-8 on every platform."""
 
 from __future__ import annotations

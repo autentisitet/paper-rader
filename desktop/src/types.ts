@@ -1,3 +1,6 @@
+// Copyright (C) 2026 autentisitet
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 export interface Subject { id: string; parent: string; label: string }
 export interface Catalog { subjects: Subject[]; sources: string[]; version: string }
 export interface Paper {

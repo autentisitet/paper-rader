@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """SQLite-backed topic registry: the single source of truth for tracked topics."""
 
 from __future__ import annotations

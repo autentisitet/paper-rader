@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Reproduce the Linux footprint numbers documented in docs/packaging.md.
 # This is a manual helper, not an automated test: it launches a GUI and samples RSS,
 # so it needs a desktop session and is intentionally not wired into the Makefile.

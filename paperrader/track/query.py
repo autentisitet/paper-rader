@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pure functions turning a Topic into per-platform queries, plus local matching."""
 
 from __future__ import annotations

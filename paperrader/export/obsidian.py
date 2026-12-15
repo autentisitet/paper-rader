@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Obsidian integration: write literature notes into a vault."""
 
 from __future__ import annotations

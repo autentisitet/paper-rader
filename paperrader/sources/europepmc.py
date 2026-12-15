@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Europe PMC source: GET .../webservices/rest/search → JSON."""
 
 from __future__ import annotations

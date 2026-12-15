@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Conservative title and DOI checks against the existing academic search pipeline."""
 
 from __future__ import annotations

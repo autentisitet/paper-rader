@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """CLI exit status contract and its user-facing description."""
 
 from __future__ import annotations

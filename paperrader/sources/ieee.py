@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """IEEE Xplore official metadata API (opt-in with an API key)."""
 
 from __future__ import annotations

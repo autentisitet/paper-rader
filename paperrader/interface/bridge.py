@@ -1,3 +1,6 @@
+# Copyright (C) 2026 autentisitet
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """One-request JSON Lines bridge for the desktop client."""
 
 from __future__ import annotations

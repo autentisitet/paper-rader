@@ -1,0 +1,235 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.11"
+      - name: Install locked dev tools
+        run: uv sync --frozen --group dev
+      - name: Ruff
+        run: uv run ruff check .
+
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - name: Install pinned dependencies
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: pnpm --dir desktop install --frozen-lockfile
+      - name: Markdown
+        run: >-
+          pnpm --dir desktop exec markdownlint-cli2
+          '../**/*.md' '../.github/ISSUE_TEMPLATE/*.md'
+          '#../library/**'
+          '#../desktop/node_modules/**' '#../.venv/**'
+          --config ../.markdownlint.json
+      - name: Build desktop
+        run: pnpm --dir desktop build
+      - name: Audit desktop dependencies
+        run: pnpm --dir desktop audit --registry=https://registry.npmjs.org --audit-level high
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+        exclude:
+          - os: windows-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: uv sync --frozen --extra pdf
+      - name: Test
+        run: uv run python -m unittest discover -s tests
+      - name: CLI smoke
+        run: |
+          uv run paperrader --version
+          uv run rader --version
+          uv run paperrader track init
+          uv run paperrader track check
+          uv run paperrader track topic tree
+
+  distribution:
+    name: distribution (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist
+        run: uv build --out-dir dist
+      - name: Install, verify, and uninstall wheel
+        run: |
+          set -euo pipefail
+          VENV="$PWD/.ci-venv"
+          rm -rf "$VENV"
+          uv venv --python 3.12 "$VENV"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            VPY="$VENV/Scripts/python.exe"
+            VBIN="$VENV/Scripts"
+          else
+            VPY="$VENV/bin/python"
+            VBIN="$VENV/bin"
+          fi
+          "$VPY" -m ensurepip --default-pip
+          "$VPY" -m pip install --disable-pip-version-check --no-input dist/*.whl
+          "$VPY" "$PWD/scripts/verify_installed.py" \
+            --python "$VPY" \
+            --bin-dir "$VBIN" \
+            --expect-prefix "$VENV" \
+            --check-components \
+            --uninstall
+          rm -rf "$VENV"
+
+  package:
+    name: package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - name: Install desktop dependencies
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: pnpm --dir desktop install --frozen-lockfile
+      - name: Build Python sidecar
+        run: bash scripts/build-python-sidecar.sh desktop/dist-python
+      - name: Relocation and component install/uninstall smoke test
+        run: |
+          set -euo pipefail
+          SMOKE_DIR="$PWD/desktop/.sidecar-smoke"
+          rm -rf "$SMOKE_DIR"
+          mkdir -p "$SMOKE_DIR"
+          mv "$PWD/desktop/dist-python" "$SMOKE_DIR/python"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            SPY="$SMOKE_DIR/python/venv/Scripts/python.exe"
+            SBIN="$SMOKE_DIR/python/venv/Scripts"
+            SLAUNCHER="$SMOKE_DIR/python/paperrader.cmd"
+          else
+            SPY="$SMOKE_DIR/python/venv/bin/python"
+            SBIN="$SMOKE_DIR/python/venv/bin"
+            SLAUNCHER="$SMOKE_DIR/python/paperrader"
+          fi
+          "$SPY" "$PWD/scripts/verify_installed.py" \
+            --python "$SPY" \
+            --bin-dir "$SBIN" \
+            --expect-prefix "$SMOKE_DIR/python" \
+            --expect-python-home "$SMOKE_DIR/python" \
+            --launcher "$SLAUNCHER" \
+            --check-components
+          mv "$SMOKE_DIR/python" "$PWD/desktop/dist-python"
+          rm -rf "$SMOKE_DIR"
+      - name: Package green directory
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm --dir desktop dist
+      - name: Verify relocated green directory
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux)   APP_DIR="$PWD/desktop/release/linux-unpacked" ;;
+            Windows) APP_DIR="$PWD/desktop/release/win-unpacked" ;;
+            macOS)   APP_DIR="$(find "$PWD/desktop/release" -maxdepth 2 -type d -name paperrader.app | head -n 1)" ;;
+            *) echo "Unsupported runner: $RUNNER_OS" >&2; exit 2 ;;
+          esac
+          test -d "$APP_DIR"
+          SMOKE_DIR="$PWD/desktop/.package-smoke"
+          rm -rf "$SMOKE_DIR"
+          mkdir -p "$SMOKE_DIR"
+          mv "$APP_DIR" "$SMOKE_DIR/app"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            APP_EXE="$SMOKE_DIR/app/paperrader.exe"
+            [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/paperrader-desktop.exe"
+            RESOURCES="$SMOKE_DIR/app/resources"
+            SPY="$RESOURCES/python/venv/Scripts/python.exe"
+            SBIN="$RESOURCES/python/venv/Scripts"
+            SLAUNCHER="$RESOURCES/python/paperrader.cmd"
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader"
+            [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/Contents/MacOS/paperrader-desktop"
+            RESOURCES="$SMOKE_DIR/app/Contents/Resources"
+            SPY="$RESOURCES/python/venv/bin/python"
+            SBIN="$RESOURCES/python/venv/bin"
+            SLAUNCHER="$RESOURCES/python/paperrader"
+          else
+            APP_EXE="$SMOKE_DIR/app/paperrader-desktop"
+            [ -f "$APP_EXE" ] || APP_EXE="$SMOKE_DIR/app/paperrader"
+            RESOURCES="$SMOKE_DIR/app/resources"
+            SPY="$RESOURCES/python/venv/bin/python"
+            SBIN="$RESOURCES/python/venv/bin"
+            SLAUNCHER="$RESOURCES/python/paperrader"
+          fi
+          test -f "$APP_EXE"
+          test -f "$RESOURCES/app.asar"
+          "$SPY" "$PWD/scripts/verify_installed.py" \
+            --python "$SPY" \
+            --bin-dir "$SBIN" \
+            --expect-prefix "$RESOURCES/python" \
+            --expect-python-home "$RESOURCES/python" \
+            --launcher "$SLAUNCHER" \
+            --check-components

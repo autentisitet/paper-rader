@@ -1,0 +1,88 @@
+# Seed topics for `paperrader track init` (imported into library/track.db once).
+#
+# The tree is organizational only: subscribing is explicit per node. A node is
+# tracked only when `enabled = true`; parents never implicitly include children.
+#
+# Matching is deterministic (no LLM):
+#   all      every term must appear in title/abstract
+#   any      weighted hits: title = 2, abstract = 1; total must reach min_match
+#   exclude  any hit drops the paper
+# Platform hints:
+#   arxiv_categories  restrict arXiv to these categories
+#   venues            keep only DBLP hits whose venue contains one of these names
+#   openalex_filters  extra raw OpenAlex filters, e.g. "primary_topic.field.id:17"
+
+[defaults]
+lookback_days = 3
+overlap_days = 1
+min_match = 2.0
+zotero_root = "PaperRadar"
+attach_pdf_links = true
+
+# L1 · Domain
+[[topics]]
+id = "cv"
+name = "Computer Vision"
+parent = ""
+enabled = false
+fields = ["cs", "ai"]
+sources = ["arxiv", "openalex"]
+
+# L2 · Research Direction
+[[topics]]
+id = "cv.multimodal"
+name = "Multimodal Detection"
+parent = "cv"
+enabled = true
+fields = ["cs", "ai"]
+sources = ["arxiv", "openalex", "dblp"]
+arxiv_categories = ["cs.CV", "cs.AI", "cs.MM"]
+venues = ["CVPR", "ICCV", "ECCV", "NeurIPS", "ICLR", "ICML", "ACM MM"]
+any = [
+  "multimodal detection",
+  "cross-modal detection",
+  "multi-modal detection",
+]
+zotero_collection = "PaperRadar/Computer Vision/Multimodal Detection"
+
+# L3 · Method
+[[topics]]
+id = "cv.multimodal.feature-fusion"
+name = "Feature Fusion"
+parent = "cv.multimodal"
+enabled = false
+sources = ["arxiv", "openalex"]
+any = [
+  "feature fusion",
+  "multi-modal fusion",
+  "cross-modal fusion",
+  "late fusion",
+  "early fusion",
+]
+
+# L4 · Task
+[[topics]]
+id = "cv.multimodal.feature-fusion.uav"
+name = "UAV Detection"
+parent = "cv.multimodal.feature-fusion"
+enabled = false
+sources = ["arxiv", "openalex"]
+any = [
+  "UAV detection",
+  "drone detection",
+  "unmanned aerial vehicle detection",
+]
+exclude = ["survey"]
+
+# L5 · Evaluation / Subproblem
+[[topics]]
+id = "cv.multimodal.feature-fusion.uav.small-object"
+name = "Small Object Detection"
+parent = "cv.multimodal.feature-fusion.uav"
+enabled = true
+sources = ["arxiv", "openalex"]
+any = [
+  "small object detection",
+  "tiny object detection",
+  "small-object detection",
+]

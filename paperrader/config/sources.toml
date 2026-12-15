@@ -1,0 +1,37 @@
+# Official academic platforms polled by `paperrader track run`.
+# Each platform needs a parser in paperrader/track/platforms.py, so only the names below
+# are accepted. Change URLs/rate limits here; add new platforms in code first.
+#
+# All three are open APIs: no registration or API key required.
+# We only call official structured APIs (XML/JSON) and download PDFs from the
+# returned links — no HTML scraping, so robots.txt does not apply. The rate
+# limits below are the platforms' own requirements.
+
+[sources.arxiv]
+enabled = true
+# Official API endpoint (Atom feed).
+# Docs: https://info.arxiv.org/help/api/user-manual.html
+# No official API mirror; export.arxiv.org is the only supported host.
+base_url = "https://export.arxiv.org/api/query"
+rate_limit_seconds = 3.0   # arXiv asks for >= 3 s between API calls
+max_results = 200          # per topic per run
+
+[sources.openalex]
+enabled = true
+# Official API endpoint (JSON).
+# Docs: https://docs.openalex.org/
+# No official mirror. Optional PAPERRADER_MAILTO enters the polite pool.
+base_url = "https://api.openalex.org/works"
+rate_limit_seconds = 0.2
+max_results = 200
+
+[sources.dblp]
+enabled = true
+# Official API endpoint (JSON).
+# Docs: https://dblp.org/faq/How+to+use+the+dblp+search.html
+# Official mirrors maintained by the dblp team:
+#   https://dblp.uni-trier.de/search/publ/api
+#   https://dblp.dagstuhl.de/search/publ/api
+base_url = "https://dblp.org/search/publ/api"
+rate_limit_seconds = 1.0
+max_results = 100

@@ -41,7 +41,7 @@ class TestStdio(unittest.TestCase):
         self.assertEqual(stdin.read(), "变分自编码器")
         stdout.write("✓ 变分自编码器\n")
         stdout.flush()
-        self.assertEqual(raw_out.getvalue().decode("utf-8"), "✓ 变分自编码器\n")
+        self.assertEqual(raw_out.getvalue().decode("utf-8"), "✓ 变分自编码器" + os.linesep)
 
     def test_ignores_streams_without_reconfigure(self):
         stream = io.StringIO()

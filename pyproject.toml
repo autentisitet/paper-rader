@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "paperrader"
 version = "0.3.0"
 description = "Local research workflow CLI: fetch, rank and store high-quality academic papers."
+authors = [{ name = "autentisitet" }]
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"

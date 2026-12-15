@@ -36,6 +36,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   all platforms.
 - `rader`/`paperrader` program-name detection strips Windows executable extensions.
 - Lockfile version synchronized to `0.3.0`.
+- Desktop build tooling overrides the transitive `tar` dependency to a patched release.
 
 ### Fixed
 
@@ -44,6 +45,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Bridge exceptions always return JSON errors instead of tracebacks.
 - Component install/uninstall converts pip timeouts and launch errors into clean runtime errors.
 - PDF and asset filenames sanitize Windows-forbidden characters and reserved names.
+- SQLite connections close after each operation so Windows test cleanup and file moves do not fail.
+- The Python sidecar ships a relocatable standalone runtime, avoiding Windows venv path lock-in.
+- Desktop icon and README logo assets are tracked in the repository.
 
 ### Security
 

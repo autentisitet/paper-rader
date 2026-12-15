@@ -17,7 +17,7 @@ library/
 
 # Build output
 dist/
-build/
+/build/
 node_modules/
 desktop/node_modules/
 desktop/dist-electron/

@@ -12,7 +12,7 @@
 ## Structured API sources
 
 Interactive search adapters live in `paperrader/sources/`. Scheduled tracking registers its
-platform URLs, rate limits, and caps in `config/sources.toml`, with fetchers in
+platform URLs, rate limits, and caps in `cli-config/sources.toml`, with fetchers in
 `paperrader/track/platforms.py`. SQLite stores the topic tree and run state, not platform
 registrations.
 

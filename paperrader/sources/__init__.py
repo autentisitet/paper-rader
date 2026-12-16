@@ -3,7 +3,7 @@
 
 """Academic search sources registry.
 
-Platforms are registered in ``config/sources.toml`` (watch pipeline) and in this
+Platforms are registered in ``cli-config/sources.toml`` (watch pipeline) and in this
 module (interactive search). The topic tree lives in SQLite; platform parsers here
 only know how to turn one platform's response into :class:`~paperrader.domain.models.Paper`.
 """

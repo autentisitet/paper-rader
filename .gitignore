@@ -36,9 +36,10 @@ desktop/release/
 .aws/
 
 # Machine-local config (keep the committed templates/examples)
-config/*
-!config/sources.toml
-!config/topics.example.toml
+config/
+cli-config/*
+!cli-config/sources.toml
+!cli-config/topics.example.toml
 
 deploy-config/*
 !deploy-config/*.example

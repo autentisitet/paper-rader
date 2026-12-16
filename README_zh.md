@@ -285,9 +285,10 @@ systemctl --user enable --now paperrader-track.timer
 
 ## 配置与文档
 
-密钥和本机路径写在 `.env`；数据源限速与地址写在 `config/sources.toml`。不要提交 API key。
+密钥和本机路径写在 `.env`；数据源限速与地址写在 `cli-config/sources.toml`。不要提交 API key。
 安装后的包也会内置默认的 `sources.toml` 和 `topics.example.toml`，因此离开仓库目录也能运行
-`paperrader track init|check`；若当前目录存在 `config/sources.toml`，仍优先使用本地文件。
+`paperrader track init|check`；若当前目录存在 `cli-config/sources.toml`，仍优先使用本地文件
+（也兼容读取旧的 `config/sources.toml`）。
 `docs/` 的技术细节现在统一使用英文；中文快速操作说明留在本 README 和桌面应用的中文帮助中。
 
 - [`docs/README.md`](docs/README.md)：文档索引与数据源说明
@@ -295,7 +296,7 @@ systemctl --user enable --now paperrader-track.timer
 - [`docs/scoring.md`](docs/scoring.md)：评分维度与分数解释
 - [`docs/verification.md`](docs/verification.md)：标题/DOI 引用核对与边界
 - [`docs/zotero.md`](docs/zotero.md)：Zotero 配置与同步
-- [`config/topics.example.toml`](config/topics.example.toml)：批量注册话题示例
+- [`cli-config/topics.example.toml`](cli-config/topics.example.toml)：批量注册话题示例
 - [`CHANGELOG.md`](CHANGELOG.md)：版本变更记录
 - [`SECURITY.md`](SECURITY.md)：私下报告漏洞与安全检查
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)：开发流程与反馈说明

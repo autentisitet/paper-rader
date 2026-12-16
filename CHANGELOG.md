@@ -14,6 +14,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Moved repository CLI tracking config from `config/` to `cli-config/` (legacy `config/` is
+  still read when present).
 - Windows CI and Release jobs run native PowerShell steps, including sidecar builds, smoke tests,
   and green-directory verification.
 

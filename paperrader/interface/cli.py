@@ -152,12 +152,12 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Track subscribed research topics: fetch new papers from registered "
                     "platforms, match them locally, and sync hits to Zotero.",
         epilog="Model: the topic tree classifies (parent_id); enabled + terms subscribe. "
-               "Platforms are registered in config/sources.toml. See docs/README.md.",
+               "Platforms are registered in cli-config/sources.toml. See docs/README.md.",
     )
     p_track.add_argument(
         "--sources-file",
         default=None,
-        help="platform settings file (default: ./config/sources.toml, then bundled defaults)",
+        help="platform settings file (default: ./cli-config/sources.toml, then bundled defaults)",
     )
     wsub = p_track.add_subparsers(dest="track_command", required=True)
     wsub.add_parser("init", help="create the topic registry and seed example topics")
@@ -547,11 +547,12 @@ def _track_db(config: Config) -> Path:
 
 @contextmanager
 def _resolve_track_config(name: str):
-    """Prefer an explicit cwd override, then fall back to bundled package data."""
-    local = Path("config") / name
-    if local.is_file():
-        yield local
-        return
+    """Prefer a cwd override (cli-config/, then legacy config/), then bundled data."""
+    for directory in ("cli-config", "config"):
+        local = Path(directory) / name
+        if local.is_file():
+            yield local
+            return
     with resources.as_file(resources.files("paperrader").joinpath("config", name)) as path:
         yield path
 

@@ -51,7 +51,7 @@ ATOM = """<?xml version="1.0"?>
 
 class TestConfig(unittest.TestCase):
     def test_example_files_load(self):
-        wc = load_track_config(ROOT / "config/sources.toml", ROOT / "config/topics.example.toml")
+        wc = load_track_config(ROOT / "cli-config/sources.toml", ROOT / "cli-config/topics.example.toml")
         self.assertEqual(set(wc.sources), {"arxiv", "openalex", "dblp"})
         self.assertTrue(wc.topic("cv.multimodal").arxiv_categories)
 
@@ -62,7 +62,7 @@ class TestConfig(unittest.TestCase):
         for name in ("sources.toml", "topics.example.toml"):
             bundled = resources.files("paperrader").joinpath("config", name)
             self.assertTrue(bundled.is_file())
-            repo = ROOT / "config" / name
+            repo = ROOT / "cli-config" / name
             if repo.is_file():
                 self.assertEqual(bundled.read_text(encoding="utf-8"), repo.read_text(encoding="utf-8"))
         with resources.as_file(resources.files("paperrader").joinpath("config", "sources.toml")) as path:

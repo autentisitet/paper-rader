@@ -27,6 +27,7 @@ from paperrader.interface.cli import (
     _cmd_track_check,
     _cmd_track_init,
     _cmd_zotero_export,
+    _resolve_track_config,
     main,
 )
 from paperrader.interface.exit_codes import EXIT_CODES
@@ -180,6 +181,31 @@ class TestCliExitCodes(unittest.TestCase):
                 self.assertIn("Seeded", text)
                 self.assertIn("Sources:", text)
                 self.assertIn("arxiv", text)
+            finally:
+                os.chdir(old)
+
+    def test_track_config_prefers_cli_config_then_legacy_config(self):
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                cli_config = Path(tmp) / "cli-config"
+                legacy = Path(tmp) / "config"
+                cli_config.mkdir()
+                legacy.mkdir()
+                (cli_config / "sources.toml").write_text("cli", encoding="utf-8")
+                (legacy / "sources.toml").write_text("legacy", encoding="utf-8")
+
+                with _resolve_track_config("sources.toml") as path:
+                    self.assertEqual(path, Path("cli-config") / "sources.toml")
+
+                (cli_config / "sources.toml").unlink()
+                with _resolve_track_config("sources.toml") as path:
+                    self.assertEqual(path, Path("config") / "sources.toml")
+
+                (legacy / "sources.toml").unlink()
+                with _resolve_track_config("sources.toml") as path:
+                    self.assertIn("paperrader", Path(path).resolve().parts)
             finally:
                 os.chdir(old)
 

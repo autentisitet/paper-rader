@@ -253,6 +253,12 @@ Collection 映射与查重行为见 [`docs/zotero.md`](docs/zotero.md)。
 
 ---
 
+### 本地备份与恢复
+
+使用 `rader backup <新目录>` 备份 SQLite 数据库及关联的 PDF/文本文件，使用
+`rader restore <备份目录> <新文献库目录>` 恢复到新目录（不会覆盖现有文献库）。
+请阅读[备份范围与限制](docs/lifecycle.md#backup-and-restore-local-library-only)。
+
 ## 定时话题追踪
 
 话题追踪与交互式检索是两条独立流程。追踪任务定期查询 arXiv、OpenAlex 和 DBLP，把新命中

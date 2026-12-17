@@ -11,6 +11,7 @@ from typing import Any
 from ..domain.config import Config
 from ..domain.subjects import _ARXIV_CS, _ARXIV_PREFIXES, TOP_LEVEL_SUBJECTS
 from ..sources import ALL_SOURCES
+from ..storage.backup import library_access
 from .background import lookup_background
 from .pipeline import run_research
 from .verification import verify_references
@@ -53,9 +54,10 @@ async def search(
     on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run the existing research pipeline and return serializable search results."""
-    result = await run_research(
-        query, config, source_names=sources or None, subjects=subjects or None, limit=limit, on_event=on_event
-    )
+    with library_access(config.library_dir, writer=True):
+        result = await run_research(
+            query, config, source_names=sources or None, subjects=subjects or None, limit=limit, on_event=on_event
+        )
     return {
         "papers": [paper.to_dict() | {"key": paper.canonical_key()} for paper in result["papers"]],
         "errors": result["errors"],

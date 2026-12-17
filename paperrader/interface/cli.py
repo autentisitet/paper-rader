@@ -34,6 +34,7 @@ from ..export.zotero import (
 )
 from ..parsing.pdf import extract_text, pdf_text_available
 from ..sources import ALL_SOURCES
+from ..storage.backup import backup_library, library_access, restore_library
 from ..storage.library import Store
 from ..track.config import TrackConfigError
 from .exit_codes import render_exit_codes
@@ -79,6 +80,11 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("exit-codes", help="show CLI exit status codes and conventions")
+    p_backup = sub.add_parser("backup", help="create a verified local library backup")
+    p_backup.add_argument("destination", type=Path)
+    p_restore = sub.add_parser("restore", help="restore a verified backup to a new library")
+    p_restore.add_argument("source", type=Path)
+    p_restore.add_argument("destination", type=Path)
     p_update = sub.add_parser("check-update", help="check GitHub Releases for a newer version")
     p_update.add_argument("--json", action="store_true", help="print the release check as JSON")
 
@@ -768,6 +774,67 @@ async def _cmd_check_update(args, config: Config) -> int:
     return 0
 
 
+def _dispatch(args, config: Config) -> int:
+    if args.command == "search":
+        return asyncio.run(_cmd_search(args, config))
+    if args.command == "verify":
+        return asyncio.run(_cmd_verify(args, config))
+    if args.command == "background":
+        return asyncio.run(_cmd_background(args, config))
+    if args.command == "check-update":
+        return asyncio.run(_cmd_check_update(args, config))
+    if args.command == "components":
+        return _cmd_components(args, config)
+    if args.command == "library":
+        return _cmd_library(args, config)
+    if args.command == "show":
+        return _cmd_show(args, config)
+    if args.command == "fetch":
+        return asyncio.run(_cmd_fetch(args, config))
+    if args.command == "zotero":
+        if args.zotero_command == "status":
+            return asyncio.run(_cmd_zotero_status(args, config))
+        if args.zotero_command == "search":
+            return asyncio.run(_cmd_zotero_search(args, config))
+        if args.zotero_command == "export":
+            return asyncio.run(_cmd_zotero_export(args, config))
+        if args.zotero_command == "import":
+            return asyncio.run(_cmd_zotero_import(args, config))
+    if args.command == "obsidian":
+        if args.obsidian_command == "status":
+            return _cmd_obsidian_status(args, config)
+        if args.obsidian_command == "export":
+            return _cmd_obsidian_export(args, config)
+    if args.command == "track":
+        if args.track_command == "init":
+            return _cmd_track_init(args, config)
+        if args.track_command == "check":
+            return _cmd_track_check(args, config)
+        if args.track_command == "run":
+            return asyncio.run(_cmd_track_run(args, config))
+        if args.track_command == "sync":
+            return asyncio.run(_print_sync(_track_config(args, config), config, args.topic, args.limit))
+        if args.track_command == "status":
+            return _cmd_track_status(args, config)
+        if args.track_command == "topic":
+            if args.topic_command == "add":
+                return _cmd_topic_add(args, config)
+            if args.topic_command == "rm":
+                return _cmd_topic_rm(args, config)
+            if args.topic_command == "tree":
+                return _cmd_topic_tree(args, config)
+            if args.topic_command == "apply":
+                return _cmd_topic_apply(args, config)
+            if args.topic_command == "enable":
+                return _cmd_topic_enable(args, config)
+            if args.topic_command == "disable":
+                return _cmd_topic_disable(args, config)
+            if args.topic_command == "set":
+                return _cmd_topic_set(args, config)
+    print(f"Unhandled command: {args.command}", file=sys.stderr)
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     # Exit contract: 0 success, 1 generic failure, 2 CLI usage/config (argparse),
     # 130 SIGINT. Never reuse HTTP status codes or shell-reserved 126/127 for errors.
@@ -783,62 +850,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Config error: {e}")
         return 2
     try:
-        if args.command == "search":
-            return asyncio.run(_cmd_search(args, config))
-        if args.command == "verify":
-            return asyncio.run(_cmd_verify(args, config))
-        if args.command == "background":
-            return asyncio.run(_cmd_background(args, config))
-        if args.command == "check-update":
-            return asyncio.run(_cmd_check_update(args, config))
-        if args.command == "components":
-            return _cmd_components(args, config)
-        if args.command == "library":
-            return _cmd_library(args, config)
-        if args.command == "show":
-            return _cmd_show(args, config)
-        if args.command == "fetch":
-            return asyncio.run(_cmd_fetch(args, config))
-        if args.command == "zotero":
-            if args.zotero_command == "status":
-                return asyncio.run(_cmd_zotero_status(args, config))
-            if args.zotero_command == "search":
-                return asyncio.run(_cmd_zotero_search(args, config))
-            if args.zotero_command == "export":
-                return asyncio.run(_cmd_zotero_export(args, config))
-            if args.zotero_command == "import":
-                return asyncio.run(_cmd_zotero_import(args, config))
-        if args.command == "obsidian":
-            if args.obsidian_command == "status":
-                return _cmd_obsidian_status(args, config)
-            if args.obsidian_command == "export":
-                return _cmd_obsidian_export(args, config)
+        if args.command == "backup":
+            print(f"Backup: {backup_library(config.library_dir, args.destination)}")
+            return 0
+        if args.command == "restore":
+            print(f"Restored: {restore_library(args.source, args.destination)}")
+            return 0
+        gate = args.command in ("search", "library", "show", "fetch", "track")
+        writer = args.command in ("search", "fetch")
         if args.command == "track":
-            if args.track_command == "init":
-                return _cmd_track_init(args, config)
-            if args.track_command == "check":
-                return _cmd_track_check(args, config)
-            if args.track_command == "run":
-                return asyncio.run(_cmd_track_run(args, config))
-            if args.track_command == "sync":
-                return asyncio.run(_print_sync(_track_config(args, config), config, args.topic, args.limit))
-            if args.track_command == "status":
-                return _cmd_track_status(args, config)
-            if args.track_command == "topic":
-                if args.topic_command == "add":
-                    return _cmd_topic_add(args, config)
-                if args.topic_command == "rm":
-                    return _cmd_topic_rm(args, config)
-                if args.topic_command == "tree":
-                    return _cmd_topic_tree(args, config)
-                if args.topic_command == "apply":
-                    return _cmd_topic_apply(args, config)
-                if args.topic_command == "enable":
-                    return _cmd_topic_enable(args, config)
-                if args.topic_command == "disable":
-                    return _cmd_topic_disable(args, config)
-                if args.topic_command == "set":
-                    return _cmd_topic_set(args, config)
+            writer = args.track_command in ("run", "sync", "init", "topic")
+        if args.command == "zotero":
+            writer = args.zotero_command == "import" and args.store
+            gate = writer or args.zotero_command == "export"
+        if args.command == "obsidian":
+            gate = args.obsidian_command == "export"
+        if gate:
+            with library_access(config.library_dir, writer=writer):
+                return _dispatch(args, config)
+        return _dispatch(args, config)
     except TrackConfigError as e:
         print(f"Config error: {e}")
         return 2
@@ -850,8 +880,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except KeyboardInterrupt:
         return 130
-    print(f"Unhandled command: {args.command}", file=sys.stderr)
-    return 2
 
 
 if __name__ == "__main__":

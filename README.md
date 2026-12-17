@@ -263,6 +263,12 @@ See [`docs/zotero.md`](docs/zotero.md) for collection mapping and deduplication 
 
 ---
 
+### Local backup and restore
+
+Use `rader backup <new-directory>` and `rader restore <backup-directory> <new-library>`
+to back up the SQLite library and referenced PDFs/text to a new location. See the
+[backup and restore scope and limitations](docs/lifecycle.md#backup-and-restore-local-library-only).
+
 ## Scheduled Tracking
 
 Topic tracking is separate from interactive search. It polls arXiv, OpenAlex, and DBLP, records new

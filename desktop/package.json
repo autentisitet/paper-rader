@@ -41,7 +41,7 @@
     "electron-builder": "26.18.0",
     "markdownlint-cli2": "0.24.2",
     "typescript": "5.9.3",
-    "vite": "7.3.8",
+    "vite": "8.4.4",
     "wait-on": "9.5.1"
   }
 }
